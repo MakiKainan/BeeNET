@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState, FormEvent } from 'react';
 import { UserProfile, ForumPost, GameSession, Task, Toast } from '../types';
 
 interface DashboardViewProps {
@@ -42,17 +42,14 @@ export default function DashboardView({
   const [editSubtitle, setEditSubtitle] = useState('');
   const [editImage, setEditImage] = useState('');
 
-  // Show the first joined session in Next Up, fall back to first available
-  const nextUpSession = gameSessions.find(s => s.hasJoined) ?? gameSessions[0] ?? null;
-
-  const handleSaveCampaign = (e: React.FormEvent) => {
+  const handleSaveCampaign = (e: FormEvent) => {
     e.preventDefault();
     if (!editTitle.trim() || !editImage.trim()) return;
     onUpdateCampaign?.(editTitle, editSubtitle, editImage);
     setIsEditingCampaign(false);
   };
 
-  const handleCreateTodo = (e: React.FormEvent) => {
+  const handleCreateTodo = (e: FormEvent) => {
     e.preventDefault();
     if (!newTodoTitle.trim()) return;
     onAddTodo(newTodoTitle, newTodoTime);
@@ -63,19 +60,19 @@ export default function DashboardView({
   const todayItems = todoList.filter(t => !t.completed).length;
 
   return (
-    <div className="space-y-8 animate-fade-in select-none text-left">
+    <div className="space-y-8 select-none text-left">
 
       {/* Greeting */}
       <section className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
         <div>
           <h2 className="text-3xl md:text-4xl font-extrabold text-[#181c20] tracking-tight font-display mb-1">
-            Good morning, {activeUser.name.split(' ')[0]}!
+            Welcome back, {activeUser.name.split(' ')[0]}
           </h2>
           <p className="text-sm md:text-base text-[#414754] font-medium">
             {todayItems > 0 ? (
-              <>You have <span className="text-[#0059bb] font-bold">{todayItems} task{todayItems > 1 ? 's' : ''}</span> scheduled for today on campus.</>
+              <><span className="text-[#0059bb] font-bold">{todayItems} open task{todayItems > 1 ? 's' : ''}</span></>
             ) : (
-              "Welcome back! You have a clean slate. No scheduled active tasks or matches."
+              'No open tasks.'
             )}
           </p>
         </div>
@@ -90,19 +87,16 @@ export default function DashboardView({
       {/* Bento Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
-        {/* Progress & Rector Cup */}
+        {/* Progress & campaign banner */}
         <div className="lg:col-span-12 glass-card rounded-2xl p-6 flex flex-col justify-between">
           <div>
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-xl font-bold text-[#181c20] font-display">My Progress</h3>
-              <span className="material-symbols-outlined text-[#717786] text-[22px]">trending_up</span>
-            </div>
+            <h3 className="text-xl font-bold text-[#181c20] font-display mb-6">My Progress</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {[
-                { label: 'Futsal', value: activeUser.futsalProgress, tier: 'Semi-Pro Tier' },
-                { label: 'Basketball', value: activeUser.basketballProgress, tier: 'Amateur II' },
-                { label: 'Tennis', value: activeUser.tennisProgress, tier: 'Rising Star' },
-              ].map(({ label, value, tier }) => (
+                { label: 'Futsal', value: activeUser.futsalProgress },
+                { label: 'Basketball', value: activeUser.basketballProgress },
+                { label: 'Tennis', value: activeUser.tennisProgress },
+              ].map(({ label, value }) => (
                 <div key={label} className="flex flex-col gap-1.5 p-4 bg-[#f1f4f9] rounded-xl border border-[#c1c6d7]/10">
                   <div className="flex justify-between text-xs font-bold text-[#414754]">
                     <span>{label}</span>
@@ -111,7 +105,6 @@ export default function DashboardView({
                   <div className="h-2 w-full bg-[#e0e3e8] rounded-full overflow-hidden">
                     <div className="h-full bg-[#a04100] rounded-full transition-all duration-1000" style={{ width: `${value}%` }} />
                   </div>
-                  <span className="text-[10px] font-semibold text-[#717786] mt-0.5">{tier}</span>
                 </div>
               ))}
             </div>
@@ -119,7 +112,7 @@ export default function DashboardView({
 
           <div className="mt-6 relative h-44 rounded-xl overflow-hidden group cursor-pointer shadow-sm" onClick={() => onNavigateToTab('facilities')}>
             <img
-              alt="Campus Sports Activity"
+              alt=""
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               src={campaignBanner.image}
               referrerPolicy="no-referrer"
@@ -135,8 +128,8 @@ export default function DashboardView({
                 }}
                 className="absolute top-4 right-4 bg-white hover:bg-[#f1f4f9] text-[#0059bb] font-black text-[10px] uppercase px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-md cursor-pointer transition-all active:scale-95 z-20 border border-[#c1c6d7]/30"
               >
-                <span className="material-symbols-outlined text-[13px] font-bold">upload</span>
-                <span>Upload Content</span>
+                <span className="material-symbols-outlined text-[13px] font-bold">edit</span>
+                <span>Edit Banner</span>
               </button>
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent flex flex-col justify-end p-5">
@@ -178,7 +171,7 @@ export default function DashboardView({
                     <div className="flex gap-4 mt-2.5 text-[11px] text-[#414754]/85 font-semibold">
                       <span className="flex items-center gap-1">
                         <span className="material-symbols-outlined text-[15px]">forum</span>
-                        {post.comments.length} Replies
+                        {post.comments.length} {post.comments.length === 1 ? 'Reply' : 'Replies'}
                       </span>
                       <span className="flex items-center gap-1">
                         <span className="material-symbols-outlined text-[15px]">thumb_up</span>
@@ -190,8 +183,7 @@ export default function DashboardView({
               ) : (
                 <div className="py-8 text-center bg-[#f1f4f9]/30 rounded-xl border border-dashed border-[#c1c6d7] flex flex-col items-center justify-center p-4">
                   <span className="material-symbols-outlined text-[#717786] text-[36px] mb-2">forum</span>
-                  <p className="text-xs font-bold text-[#181c20]">No discussion threads yet</p>
-                  <p className="text-[11px] text-[#717786] mt-0.5 mb-3">Be the first to share a sports update or ask a question!</p>
+                  <p className="text-xs font-bold text-[#181c20] mb-3">No posts yet</p>
                   <button onClick={() => onNavigateToTab('forum')} className="bg-[#0059bb] hover:bg-[#0059bb]/90 text-white text-[11px] font-bold px-3 py-1.5 rounded">
                     Post on Forum
                   </button>
@@ -220,7 +212,7 @@ export default function DashboardView({
                   type="text"
                   value={newTodoTitle}
                   onChange={(e) => setNewTodoTitle(e.target.value)}
-                  placeholder="Task name (e.g. Backhand Practice)..."
+                  placeholder="Task"
                   className="w-full bg-white text-xs px-3 py-2 border rounded-lg focus:ring-1 focus:ring-[#0059bb]/40 outline-none font-medium text-[#181c20]"
                 />
                 <div className="flex gap-2">
@@ -228,7 +220,7 @@ export default function DashboardView({
                     type="text"
                     value={newTodoTime}
                     onChange={(e) => setNewTodoTime(e.target.value)}
-                    placeholder="Duration (e.g. 15:00 - 18:00)..."
+                    placeholder="Time, e.g. 15:00 - 16:30"
                     className="flex-1 bg-white text-xs px-3 py-1.5 border rounded-lg outline-none font-medium text-[#181c20]"
                   />
                   <button type="submit" className="bg-[#fe6b00] hover:bg-[#fe6b00]/95 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg active:scale-95 cursor-pointer">
@@ -264,8 +256,7 @@ export default function DashboardView({
               ) : (
                 <div className="py-8 text-center bg-[#f1f4f9]/30 rounded-xl border border-dashed border-[#c1c6d7] flex flex-col items-center justify-center p-4">
                   <span className="material-symbols-outlined text-[#717786] text-[36px] mb-2">assignment_turned_in</span>
-                  <p className="text-xs font-bold text-[#181c20]">Tasks list is empty</p>
-                  <p className="text-[11px] text-[#717786] mt-0.5">Host a session or booking to add tasks, or type custom items above!</p>
+                  <p className="text-xs font-bold text-[#181c20]">No tasks</p>
                 </div>
               )}
             </div>
@@ -282,7 +273,7 @@ export default function DashboardView({
             onClick={() => onNavigateToTab('sessions')} 
             className="text-[#0059bb] text-xs font-bold hover:underline"
           >
-            Explore All Games
+            View All
           </button>
         </div>
         
@@ -341,8 +332,8 @@ export default function DashboardView({
                           onJoinSession(session.id);
                           onShowToast(
                             isUserJoined 
-                              ? `Left match "${session.title}"` 
-                              : `Joined match "${session.title}"! Added to schedule & to-do list.`,
+                              ? `Left "${session.title}".`
+                              : `Joined "${session.title}".`,
                             isUserJoined ? 'info' : 'success'
                           );
                         }}
@@ -363,21 +354,17 @@ export default function DashboardView({
         ) : (
           <div className="py-8 text-center bg-[#f1f4f9]/30 rounded-xl border border-dashed border-[#c1c6d7] flex flex-col items-center justify-center p-4">
             <span className="material-symbols-outlined text-[#717786] text-[36px] mb-2">sports_handball</span>
-            <p className="text-xs font-bold text-[#181c20]">No upcoming matches scheduled</p>
-            <p className="text-[11px] text-[#717786] mt-0.5">Host a new session to invite classmates!</p>
+            <p className="text-xs font-bold text-[#181c20]">No upcoming matches</p>
           </div>
         )}
       </section>
 
       {/* Campaign Editor Modal */}
       {isEditingCampaign && (
-        <div className="fixed inset-0 bg-[#181c20]/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in select-none">
+        <div className="fixed inset-0 bg-[#181c20]/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 select-none">
           <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden text-left flex flex-col">
             <div className="px-6 py-5 bg-[#0059bb] text-white flex justify-between items-center bg-gradient-to-r from-[#0059bb] to-[#0070ea]">
-              <div>
-                <h3 className="text-lg font-bold font-display leading-tight">Upload Campaign Banner</h3>
-                <p className="text-[10px] opacity-85 mt-0.5">Edit cover campaign card on student dashboard.</p>
-              </div>
+              <h3 className="text-lg font-bold font-display leading-tight">Edit Banner</h3>
               <button onClick={() => setIsEditingCampaign(false)} className="p-1 rounded-full hover:bg-white/10 text-white cursor-pointer">
                 <span className="material-symbols-outlined text-[24px]">close</span>
               </button>
@@ -385,35 +372,33 @@ export default function DashboardView({
 
             <form onSubmit={handleSaveCampaign} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Campaign Title</label>
+                <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Title</label>
                 <input
-                  type="text" required placeholder="e.g. Train for Rector Cup 2026!"
+                  type="text" required placeholder="Rector Cup 2026"
                   value={editTitle} onChange={(e) => setEditTitle(e.target.value)}
                   className="w-full bg-[#f1f4f9] border border-[#c1c6d7]/30 rounded-xl px-4 py-3 text-xs font-semibold focus:ring-2 focus:ring-[#0059bb]/10 outline-none text-[#181c20]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Subtitle / Description</label>
+                <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Subtitle</label>
                 <input
-                  type="text" required placeholder="e.g. Verified student programs starting early next months."
+                  type="text" required placeholder="Team registration opens next month."
                   value={editSubtitle} onChange={(e) => setEditSubtitle(e.target.value)}
                   className="w-full bg-[#f1f4f9] border border-[#c1c6d7]/30 rounded-xl px-4 py-3 text-xs font-semibold focus:ring-2 focus:ring-[#0059bb]/10 outline-none text-[#181c20]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Image Cover URL</label>
+                <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Image URL</label>
                 <input
-                  type="url" required placeholder="e.g. https://student.binus.ac.id/..."
+                  type="url" required placeholder="https://..."
                   value={editImage} onChange={(e) => setEditImage(e.target.value)}
                   className="w-full bg-[#f1f4f9] border border-[#c1c6d7]/30 rounded-xl px-4 py-3 text-xs font-semibold focus:ring-2 focus:ring-[#0059bb]/10 outline-none text-[#181c20]"
                 />
                 
-                {/* Image presets helper */}
-                <div className="mt-3 grid grid-cols-3 gap-2">
+                <div className="mt-3 grid grid-cols-2 gap-2">
                   {[
-                    { label: 'Rector Cup', url: 'https://student.binus.ac.id/wp-content/uploads/2018/09/RECTOR-CUP-OFFICIAL-FLAG-PRINT-size-150x100-Cm.jpg' },
                     { label: 'Basketball', url: 'https://images.unsplash.com/photo-1544698310-74ea9d1c8258?w=800&auto=format&fit=crop' },
                     { label: 'Running', url: 'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=800&auto=format&fit=crop' }
                   ].map((preset) => (
@@ -433,7 +418,7 @@ export default function DashboardView({
                   Cancel
                 </button>
                 <button type="submit" className="flex-1 bg-[#fe6b00] hover:bg-[#fe6b00]/90 text-white font-bold py-3.5 rounded-xl transition-all cursor-pointer shadow-md text-xs active:scale-98">
-                  Publish Banner
+                  Save
                 </button>
               </div>
             </form>

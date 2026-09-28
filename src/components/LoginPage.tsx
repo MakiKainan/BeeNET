@@ -1,18 +1,21 @@
-import React, { useState } from 'react';
-import { UserProfile } from '../types';
+import { useState, FormEvent } from 'react';
 import { pb } from '../pocketbase';
 
 interface LoginPageProps {
-  onLogin: (email: string, password: string) => void;
-  allUsers: UserProfile[];
-  onRegister: (newUser: UserProfile) => boolean;
+  onLogin: () => void;
+  onRegister: () => void;
 }
 
-export default function LoginPage({ onLogin, allUsers, onRegister }: LoginPageProps) {
+const DEMO_ACCOUNTS = [
+  { label: 'Student', email: 'kevinsukias27@gmail.com', password: 'user123' },
+  { label: 'Admin', email: 'kevin.admin@binus.ac.id', password: 'admin123' },
+  { label: 'Moderator', email: 'kevin.moderator@binus.ac.id', password: 'mod123' },
+];
+
+export default function LoginPage({ onLogin, onRegister }: LoginPageProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [showDemo, setShowDemo] = useState(false);
 
   // Registration states
   const [isRegistering, setIsRegistering] = useState(false);
@@ -21,7 +24,7 @@ export default function LoginPage({ onLogin, allUsers, onRegister }: LoginPagePr
   const [regPassword, setRegPassword] = useState('');
   const [department, setDepartment] = useState('Computer Science');
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
 
@@ -33,13 +36,13 @@ export default function LoginPage({ onLogin, allUsers, onRegister }: LoginPagePr
     try {
       // Authenticate with PocketBase Auth Store
       await pb.collection('users').authWithPassword(email.trim().toLowerCase(), password);
-      onLogin(email.trim(), password);
+      onLogin();
     } catch (err: any) {
-      setError('Invalid username/email or password.');
+      setError('Wrong email or password.');
     }
   };
 
-  const handleRegisterSubmit = async (e: React.FormEvent) => {
+  const handleRegisterSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
 
@@ -51,9 +54,7 @@ export default function LoginPage({ onLogin, allUsers, onRegister }: LoginPagePr
     try {
       const data = {
         email: regEmail.trim(),
-        emailVisibility: true,
         password: regPassword,
-        passwordConfirm: regPassword,
         name: fullName.trim(),
         department: department,
         avatar: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="0.9em" font-size="80">🏃</text></svg>',
@@ -65,34 +66,16 @@ export default function LoginPage({ onLogin, allUsers, onRegister }: LoginPagePr
         tennisProgress: 0
       };
 
-      const record = await pb.collection('users').create(data);
-
-      const newUser: UserProfile = {
-        id: record.id,
-        name: record.name,
-        email: record.email,
-        department: record.department,
-        avatar: record.avatar,
-        level: record.level,
-        athleteTier: record.athleteTier,
-        points: record.points,
-        futsalProgress: record.futsalProgress,
-        basketballProgress: record.basketballProgress,
-        tennisProgress: record.tennisProgress,
-        password: regPassword
-      };
-
-      const success = onRegister(newUser);
-      if (success) {
-        setEmail(regEmail.trim());
-        setPassword(regPassword);
-        setIsRegistering(false);
-        setFullName('');
-        setRegEmail('');
-        setRegPassword('');
-      }
+      await pb.collection('users').create(data);
+      onRegister();
+      setEmail(regEmail.trim());
+      setPassword(regPassword);
+      setIsRegistering(false);
+      setFullName('');
+      setRegEmail('');
+      setRegPassword('');
     } catch (err: any) {
-      setError('Failed to create account. Make sure email/username is unique and password is at least 1 character.');
+      setError('That email is already registered.');
     }
   };
 
@@ -105,7 +88,7 @@ export default function LoginPage({ onLogin, allUsers, onRegister }: LoginPagePr
   return (
     <div className="relative min-h-screen w-full flex flex-col justify-center items-center overflow-hidden bg-gradient-to-br from-[#0059bb] via-[#0074e8] to-[#00d2ff] px-4 py-12 select-none">
       
-      {/* Dynamic network nodes SVG background effect */}
+      {/* Background pattern */}
       <svg className="absolute inset-0 w-full h-full opacity-25" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -133,7 +116,7 @@ export default function LoginPage({ onLogin, allUsers, onRegister }: LoginPagePr
       {/* Main Card */}
       <div className="relative w-full max-w-[420px] bg-white rounded-2xl shadow-2xl overflow-hidden z-10 p-8 pr-10 flex flex-col items-center">
         
-        {/* Side vertical accent stripe from mockup image */}
+        {/* Side accent stripe */}
         <div className="absolute left-0 top-0 h-full w-[20px] bg-gradient-to-b from-[#0059bb] to-[#0093e9] flex flex-col justify-start items-center py-4 gap-1 opacity-90">
           <div className="w-2.5 h-2.5 bg-white/20 rounded-xs"></div>
           <div className="w-2.5 h-2.5 bg-white/30 rounded-xs"></div>
@@ -171,14 +154,14 @@ export default function LoginPage({ onLogin, allUsers, onRegister }: LoginPagePr
 
               {/* Email / Username Input */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#414754] text-left block">Username / Email</label>
+                <label className="text-xs font-bold text-[#414754] text-left block">Email</label>
                 <div className="relative flex items-center">
                   <span className="absolute left-3.5 material-symbols-outlined text-[#717786] select-none text-lg">
                     person
                   </span>
                   <input
                     type="text"
-                    placeholder="2802526416 or email"
+                    placeholder="you@binus.ac.id"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="w-full bg-[#e9f0fc] hover:bg-[#e1e9f7] focus:bg-white border-2 border-transparent focus:border-[#0059bb] rounded-xl py-3 pl-11 pr-4 text-sm font-semibold text-[#181c20] placeholder-[#717786]/70 leading-none outline-none transition-all"
@@ -195,7 +178,6 @@ export default function LoginPage({ onLogin, allUsers, onRegister }: LoginPagePr
                   </span>
                   <input
                     type="password"
-                    placeholder="••••••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full bg-[#e9f0fc] hover:bg-[#e1e9f7] focus:bg-white border-2 border-transparent focus:border-[#0059bb] rounded-xl py-3 pl-11 pr-4 text-sm font-semibold text-[#181c20] placeholder-[#717786]/70 leading-none outline-none transition-all"
@@ -226,63 +208,23 @@ export default function LoginPage({ onLogin, allUsers, onRegister }: LoginPagePr
               </button>
             </div>
 
-            {/* Demo Credentials Helper (Collapsible) */}
-            <div className="w-full border-t border-[#c1c6d7]/35 mt-6 pt-4 ml-4">
-              <button
-                type="button"
-                onClick={() => setShowDemo(!showDemo)}
-                className="w-full text-xs text-[#0059bb] font-bold hover:underline flex justify-between items-center cursor-pointer select-none"
-              >
-                <span>👉 Toggle Demo Account Details</span>
-                <span className="material-symbols-outlined text-sm">
-                  {showDemo ? 'expand_less' : 'expand_more'}
-                </span>
-              </button>
-
-              {showDemo && (
-                <div className="mt-3 bg-[#f7f9ff] border border-[#c1c6d7]/40 rounded-xl p-3 text-left space-y-2 text-[11px] text-[#414754]">
-                  <p className="font-semibold text-xs text-[#181c20] border-b border-[#c1c6d7]/20 pb-1">Click a user to prefill credentials:</p>
-                  
-                  {/* Member */}
-                  <button
-                    type="button"
-                    onClick={() => handleFillDemo('kevinsukias27@gmail.com', 'user123')}
-                    className="w-full flex justify-between items-center bg-white hover:bg-[#eff6ff] p-2 rounded-lg border border-[#c1c6d7]/20 cursor-pointer text-left transition-colors"
-                  >
-                    <div>
-                      <span className="font-bold text-[#0059bb] block">Member (CS Student)</span>
-                      <span className="text-[10px] text-[#717786]">kevinsukias27@gmail.com</span>
-                    </div>
-                    <span className="bg-[#e9f0fc] px-1.5 py-0.5 rounded text-[10px] font-bold text-[#717786]">Fill</span>
-                  </button>
-
-                  {/* Admin */}
-                  <button
-                    type="button"
-                    onClick={() => handleFillDemo('kevin.admin@binus.ac.id', 'admin123')}
-                    className="w-full flex justify-between items-center bg-white hover:bg-[#eff6ff] p-2 rounded-lg border border-[#c1c6d7]/20 cursor-pointer text-left transition-colors"
-                  >
-                    <div>
-                      <span className="font-bold text-[#0059bb] block">Admin Member</span>
-                      <span className="text-[10px] text-[#717786]">kevin.admin@binus.ac.id</span>
-                    </div>
-                    <span className="bg-[#e9f0fc] px-1.5 py-0.5 rounded text-[10px] font-bold text-[#717786]">Fill</span>
-                  </button>
-
-                  {/* Moderator */}
-                  <button
-                    type="button"
-                    onClick={() => handleFillDemo('kevin.moderator@binus.ac.id', 'mod123')}
-                    className="w-full flex justify-between items-center bg-white hover:bg-[#eff6ff] p-2 rounded-lg border border-[#c1c6d7]/20 cursor-pointer text-left transition-colors"
-                  >
-                    <div>
-                      <span className="font-bold text-[#0059bb] block">Moderator Member</span>
-                      <span className="text-[10px] text-[#717786]">kevin.moderator@binus.ac.id</span>
-                    </div>
-                    <span className="bg-[#e9f0fc] px-1.5 py-0.5 rounded text-[10px] font-bold text-[#717786]">Fill</span>
-                  </button>
-                </div>
-              )}
+            {/* Demo accounts */}
+            <div className="w-full border-t border-[#c1c6d7]/35 mt-6 pt-4 ml-4 text-left space-y-2">
+              <p className="text-xs font-bold text-[#414754]">Demo accounts</p>
+              {DEMO_ACCOUNTS.map((acc) => (
+                <button
+                  key={acc.email}
+                  type="button"
+                  onClick={() => handleFillDemo(acc.email, acc.password)}
+                  className="w-full flex justify-between items-center bg-white hover:bg-[#eff6ff] p-2 rounded-lg border border-[#c1c6d7]/20 cursor-pointer text-left transition-colors"
+                >
+                  <div>
+                    <span className="text-[11px] font-bold text-[#0059bb] block">{acc.label}</span>
+                    <span className="text-[10px] text-[#717786]">{acc.email}</span>
+                  </div>
+                  <span className="bg-[#e9f0fc] px-1.5 py-0.5 rounded text-[10px] font-bold text-[#717786]">Fill</span>
+                </button>
+              ))}
             </div>
           </>
         ) : (
@@ -317,14 +259,14 @@ export default function LoginPage({ onLogin, allUsers, onRegister }: LoginPagePr
 
               {/* Email / Username Input */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#414754] text-left block">Username / Email</label>
+                <label className="text-xs font-bold text-[#414754] text-left block">Email</label>
                 <div className="relative flex items-center">
                   <span className="absolute left-3.5 material-symbols-outlined text-[#717786] select-none text-lg">
                     person
                   </span>
                   <input
                     type="text"
-                    placeholder="e.g. newuser or email"
+                    placeholder="you@binus.ac.id"
                     value={regEmail}
                     onChange={(e) => setRegEmail(e.target.value)}
                     className="w-full bg-[#e9f0fc] hover:bg-[#e1e9f7] focus:bg-white border-2 border-transparent focus:border-[#0059bb] rounded-xl py-3 pl-11 pr-4 text-sm font-semibold text-[#181c20] placeholder-[#717786]/70 leading-none outline-none transition-all"
@@ -341,7 +283,6 @@ export default function LoginPage({ onLogin, allUsers, onRegister }: LoginPagePr
                   </span>
                   <input
                     type="password"
-                    placeholder="e.g. any password length"
                     value={regPassword}
                     onChange={(e) => setRegPassword(e.target.value)}
                     className="w-full bg-[#e9f0fc] hover:bg-[#e1e9f7] focus:bg-white border-2 border-transparent focus:border-[#0059bb] rounded-xl py-3 pl-11 pr-4 text-sm font-semibold text-[#181c20] placeholder-[#717786]/70 leading-none outline-none transition-all"
@@ -351,7 +292,7 @@ export default function LoginPage({ onLogin, allUsers, onRegister }: LoginPagePr
 
               {/* Department/Role Select */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#414754] text-left block">Department / Role</label>
+                <label className="text-xs font-bold text-[#414754] text-left block">Department</label>
                 <div className="relative flex items-center">
                   <span className="absolute left-3.5 material-symbols-outlined text-[#717786] select-none text-lg z-10">
                     school
@@ -399,7 +340,7 @@ export default function LoginPage({ onLogin, allUsers, onRegister }: LoginPagePr
 
       {/* Footer Copy */}
       <footer className="mt-8 text-white/75 text-[11px] font-medium z-10 tracking-wide select-none text-center">
-        Copyright © 2026 - BeeNET Group 12 - Binus University
+        © 2026 BeeNET · Group 12 · BINUS University
       </footer>
     </div>
   );

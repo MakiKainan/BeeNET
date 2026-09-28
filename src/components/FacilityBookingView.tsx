@@ -1,26 +1,23 @@
-import React, { useState } from 'react';
-import { Facility, Toast } from '../types';
+import { useState } from 'react';
+import { Facility } from '../types';
 
 interface FacilityBookingViewProps {
   facilities: Facility[];
   searchQuery: string;
   onSearchChange: (query: string) => void;
   onBookNow: (facility: Facility) => void;
-  onShowToast: (message: string, type?: Toast['type']) => void;
 }
 
 export default function FacilityBookingView({
   facilities,
   searchQuery,
   onSearchChange,
-  onBookNow,
-  onShowToast
+  onBookNow
 }: FacilityBookingViewProps) {
 
-  const [selectedSports, setSelectedSports] = useState<string[]>(['Futsal', 'Basketball']);
+  const [selectedSports, setSelectedSports] = useState<string[]>([]);
   const [selectedCampus, setSelectedCampus] = useState('All Campuses');
   const [priceMax, setPriceMax] = useState(250000);
-  const [selectedAvailabilities, setSelectedAvailabilities] = useState<string[]>(['Instant Booking']);
 
   const toggleSport = (sport: string) => {
     setSelectedSports(prev =>
@@ -28,17 +25,10 @@ export default function FacilityBookingView({
     );
   };
 
-  const toggleAvailability = (avail: string) => {
-    setSelectedAvailabilities(prev =>
-      prev.includes(avail) ? prev.filter(a => a !== avail) : [...prev, avail]
-    );
-  };
-
   const resetFilters = () => {
-    setSelectedSports(['Futsal', 'Basketball']);
+    setSelectedSports([]);
     setSelectedCampus('All Campuses');
     setPriceMax(250000);
-    setSelectedAvailabilities(['Instant Booking']);
     onSearchChange('');
   };
 
@@ -47,11 +37,8 @@ export default function FacilityBookingView({
       fac.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       fac.location.toLowerCase().includes(searchQuery.toLowerCase());
 
-    const matchesSport = selectedSports.length === 0 || selectedSports.some((sport) => {
-      if (fac.title.toLowerCase().includes(sport.toLowerCase())) return true;
-      if (sport === 'Tennis' && fac.title.toLowerCase().includes('aquatic')) return false;
-      return false;
-    });
+    const matchesSport = selectedSports.length === 0 ||
+      selectedSports.some((sport) => fac.title.toLowerCase().includes(sport.toLowerCase()));
 
     const matchesCampus = selectedCampus === 'All Campuses' || fac.location.toLowerCase().includes(selectedCampus.toLowerCase());
     const matchesPrice = fac.pricePerHour <= priceMax;
@@ -60,15 +47,12 @@ export default function FacilityBookingView({
   });
 
   return (
-    <div className="space-y-8 animate-fade-in select-none text-left">
+    <div className="space-y-8 select-none text-left">
 
       <section>
-        <h2 className="text-3xl md:text-4xl font-extrabold text-[#181c20] tracking-tight font-display mb-1">
+        <h2 className="text-3xl md:text-4xl font-extrabold text-[#181c20] tracking-tight font-display">
           Book a Facility
         </h2>
-        <p className="text-sm md:text-base text-[#414754] font-medium max-w-2xl leading-relaxed">
-          Reserve professional sports venues across all campus locations. Filter by availability and sport type to secure your perfect lineup instantly.
-        </p>
       </section>
 
       <div className="flex flex-col lg:flex-row gap-8 items-start">
@@ -84,7 +68,7 @@ export default function FacilityBookingView({
               </button>
             </div>
 
-            {/* Search — lives here on Facilities tab */}
+            {/* Search */}
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#717786] text-[18px]">search</span>
               <input
@@ -92,7 +76,7 @@ export default function FacilityBookingView({
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search venues..."
-                className="w-full bg-[#f1f4f9] rounded-xl py-2.5 pl-9 pr-3 text-xs font-medium text-[#181c20] placeholder-[#717786]/70 outline-none focus:ring-2 focus:ring-[#0059bb]/15 border border-transparent focus:border-[#0059bb]/20 transition-all"
+                className="w-full bg-[#f1f4f9] rounded-xl py-2.5! pl-9! pr-3! text-xs font-medium text-[#181c20] placeholder-[#717786]/70 outline-none focus:ring-2 focus:ring-[#0059bb]/15 border border-transparent focus:border-[#0059bb]/20 transition-all"
               />
             </div>
 
@@ -147,55 +131,30 @@ export default function FacilityBookingView({
               </div>
             </div>
 
-            {/* Availability */}
-            <div className="space-y-2.5">
-              <label className="block text-xs font-bold text-[#181c20] uppercase tracking-wider">Availability</label>
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {['Instant Booking', 'Evening Slots', 'Weekend Only'].map((avail) => (
-                  <button
-                    key={avail} type="button"
-                    onClick={() => toggleAvailability(avail)}
-                    className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all border cursor-pointer ${
-                      selectedAvailabilities.includes(avail)
-                        ? 'bg-[#ffdbcc] text-[#572000] border-[#fe6b00]'
-                        : 'bg-[#f1f4f9] text-[#414754] border-transparent hover:border-[#c1c6d7]/40'
-                    }`}
-                  >
-                    {avail}
-                  </button>
-                ))}
-              </div>
-            </div>
 
           </div>
         </aside>
 
         {/* Facility Grid */}
         <div className="flex-1 space-y-6">
-          <div className="flex justify-between items-center">
-            <p className="text-sm text-[#414754] font-medium leading-none">
-              <span className="font-extrabold text-[#181c20]">{filteredFacilities.length} Facilities</span> found for your search
-            </p>
-            <div className="flex items-center gap-1 text-[#0059bb] font-bold text-xs uppercase select-none cursor-pointer">
-              <span>Sort by: Popularity</span>
-              <span className="material-symbols-outlined text-[18px]">keyboard_arrow_down</span>
-            </div>
-          </div>
+          <p className="text-sm font-extrabold text-[#181c20] leading-none">
+            {filteredFacilities.length} {filteredFacilities.length === 1 ? 'facility' : 'facilities'}
+          </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {filteredFacilities.map((fac) => {
-              const bBtnDisabled = fac.fullyBooked;
+              const isBooked = fac.fullyBooked;
               return (
                 <div
                   key={fac.id}
                   className={`bg-white rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all border flex flex-col ${
-                    bBtnDisabled
+                    isBooked
                       ? 'border-[#c1c6d7]/15 opacity-75 grayscale-[0.3]'
                       : 'border-[#c1c6d7]/20 hover:border-[#0059bb]/30'
                   }`}
                 >
                   <div className="h-52 relative overflow-hidden bg-[#ebeef3]">
-                    {bBtnDisabled && (
+                    {isBooked && (
                       <div className="absolute inset-0 bg-[#181c20]/45 flex items-center justify-center text-white font-black text-sm uppercase tracking-widest backdrop-blur-[1px] z-10">
                         Fully Booked
                       </div>
@@ -204,11 +163,11 @@ export default function FacilityBookingView({
                     {fac.isVerified && (
                       <div className="absolute top-3.5 left-3.5 bg-[#0059bb]/95 backdrop-blur-xs text-white px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-xs">
                         <span className="material-symbols-outlined text-xs font-bold leading-none">verified</span>
-                        <span>Verified Campus Facility</span>
+                        <span>Verified</span>
                       </div>
                     )}
                     <div className="absolute bottom-3.5 right-3.5 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl text-xs font-black text-[#a04100] shadow-sm tracking-tight border border-white/40">
-                      {fac.pricePerHour === 0 ? 'FREE / Open Play' : `Rp ${fac.pricePerHour.toLocaleString('id-ID')} / hr`}
+                      {fac.pricePerHour === 0 ? 'Free' : `Rp ${fac.pricePerHour.toLocaleString('id-ID')} / hr`}
                     </div>
                   </div>
 
@@ -238,25 +197,17 @@ export default function FacilityBookingView({
                     </div>
 
                     <div className="flex gap-2 pt-2">
-                      {bBtnDisabled ? (
+                      {isBooked ? (
                         <button disabled className="w-full bg-[#d7dadf] text-[#717786] font-extrabold py-3 rounded-xl text-xs text-center cursor-not-allowed uppercase tracking-wider">
                           Unavailable
                         </button>
                       ) : (
-                        <>
                           <button
                             onClick={() => onBookNow(fac)}
-                            className="flex-1 bg-[#fe6b00] hover:bg-[#fe6b00]/95 text-white font-extrabold py-3 rounded-xl text-xs shadow-xs transition-all active:scale-[0.97] duration-150 cursor-pointer uppercase tracking-wider text-center"
+                            className="w-full bg-[#fe6b00] hover:bg-[#fe6b00]/95 text-white font-extrabold py-3 rounded-xl text-xs shadow-xs transition-all active:scale-[0.97] duration-150 cursor-pointer uppercase tracking-wider text-center"
                           >
                             Book Now
                           </button>
-                          <button
-                            onClick={() => onShowToast(`Added ${fac.title} to your favorited venues!`, 'success')}
-                            className="w-11 border border-[#c1c6d7]/40 hover:bg-[#f1f4f9] flex items-center justify-center rounded-xl transition-colors cursor-pointer text-[#414754]"
-                          >
-                            <span className="material-symbols-outlined text-sm font-bold">favorite</span>
-                          </button>
-                        </>
                       )}
                     </div>
                   </div>
@@ -268,8 +219,7 @@ export default function FacilityBookingView({
           {filteredFacilities.length === 0 && (
             <div className="text-center py-16 bg-white rounded-3xl border border-dashed border-[#c1c6d7]/35 p-8">
               <span className="material-symbols-outlined text-[#717786] text-5xl mb-2">sports_handball</span>
-              <p className="text-base font-bold text-[#181c20]">No sports facilities match current filters.</p>
-              <p className="text-xs text-[#717786] mt-0.5">Please check other campus selections or reset checkmarks.</p>
+              <p className="text-base font-bold text-[#181c20]">No facilities match these filters.</p>
             </div>
           )}
         </div>

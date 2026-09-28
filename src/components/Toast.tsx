@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Toast } from '../types';
 
 interface ToastContainerProps {
@@ -31,7 +31,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
   }, [toast.id, onDismiss]);
 
   return (
-    <div className={`flex items-start gap-3 px-4 py-3 rounded-2xl shadow-lg bg-white border max-w-sm animate-fade-in ${STYLES[toast.type]}`}>
+    <div className={`flex items-start gap-3 px-4 py-3 rounded-2xl shadow-lg bg-white border max-w-sm ${STYLES[toast.type]}`}>
       <span className={`material-symbols-outlined text-[20px] mt-0.5 shrink-0 ${ICON_STYLES[toast.type]}`}>
         {ICONS[toast.type]}
       </span>
@@ -50,7 +50,7 @@ export default function ToastContainer({ toasts, onDismiss }: ToastContainerProp
   if (toasts.length === 0) return null;
 
   return (
-    <div className="fixed bottom-6 right-6 z-[60] flex flex-col gap-2 items-end pointer-events-none">
+    <div className="fixed bottom-24 md:bottom-6 right-4 md:right-6 z-[60] flex flex-col gap-2 items-end pointer-events-none">
       {toasts.map((toast) => (
         <div key={toast.id} className="pointer-events-auto">
           <ToastItem toast={toast} onDismiss={onDismiss} />

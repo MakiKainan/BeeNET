@@ -1,4 +1,4 @@
-import { ForumPost, Facility, GameSession, Task, ScheduleItem, UserProfile } from './types';
+import { ForumPost, Facility, GameSession, Task, UserProfile } from './types';
 
 // Initial Profiles of the 3 main students from the mockups
 export const USER_PROFILES: UserProfile[] = [
@@ -96,7 +96,7 @@ export const INITIAL_FACILITIES: Facility[] = [
     campus: "Senayan Campus",
     rating: 5.0,
     pricePerHour: 80000,
-    image: "https://gbk.id/upload/1619165400-aquatic_1.jpg",
+    image: "https://images.unsplash.com/photo-1519315901367-f34ff9154487?w=800&auto=format&fit=crop",
     isVerified: true,
     amenities: [
       { icon: "pool", name: "Olympic" },
@@ -141,7 +141,7 @@ export const INITIAL_FACILITIES: Facility[] = [
     campus: "Alam Sutera",
     rating: 4.8,
     pricePerHour: 0,
-    image: "https://student.binus.ac.id/wp-content/uploads/2018/09/RECTOR-CUP-OFFICIAL-FLAG-PRINT-size-150x100-Cm.jpg",
+    image: "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=800&auto=format&fit=crop",
     isVerified: true,
     amenities: [
       { icon: "directions_run", name: "Rubber" },
@@ -267,7 +267,3 @@ export const INITIAL_TASKS: Task[] = [
     isYesterday: false
   }
 ];
-
-// Initial Calendar training lines
-export const INITIAL_SCHEDULE: ScheduleItem[] = [];
-

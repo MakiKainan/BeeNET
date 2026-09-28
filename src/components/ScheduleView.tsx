@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
-import { ScheduleItem, UserProfile } from '../types';
+import { useState } from 'react';
+import { ScheduleItem } from '../types';
 
 interface ScheduleViewProps {
-  activeUser: UserProfile;
   scheduleList: ScheduleItem[];
 }
 
@@ -72,7 +71,6 @@ export default function ScheduleView({ scheduleList }: ScheduleViewProps) {
   const getEventsForDay = (dayNum: string) => {
     return scheduleList.filter(e => {
       if (e.day !== dayNum) return false;
-      // Legacy items without month/year always match the current view month (best effort)
       const eMonth = e.month ?? viewMonthStr;
       const eYear = e.year ?? viewYearStr;
       return eMonth === viewMonthStr && eYear === viewYearStr;
@@ -92,13 +90,13 @@ export default function ScheduleView({ scheduleList }: ScheduleViewProps) {
   const selectedEvents = selectedDayNum ? getEventsForDay(selectedDayNum) : [];
 
   return (
-    <div className="space-y-8 animate-fade-in select-none text-left">
+    <div className="space-y-8 select-none text-left">
 
       {/* Header */}
       <section className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
         <div>
           <h2 className="text-3xl md:text-4xl font-extrabold text-[#181c20] tracking-tight font-display mb-1">
-            Training Schedule
+            Schedule
           </h2>
           <div className="flex items-center gap-1 mt-1">
             <button onClick={goToPrevMonth} className="p-1 rounded-lg hover:bg-[#ebeef3] transition-colors cursor-pointer text-[#414754]">
@@ -111,15 +109,6 @@ export default function ScheduleView({ scheduleList }: ScheduleViewProps) {
               <span className="material-symbols-outlined text-[20px]">chevron_right</span>
             </button>
           </div>
-        </div>
-
-        <div className="flex bg-[#e5e8ee] p-1 rounded-xl text-xs font-bold border border-[#c1c6d7]/10">
-          <button className="px-4 py-2 bg-white text-[#0059bb] font-bold rounded-lg shadow-2xs cursor-pointer">
-            Monthly
-          </button>
-          <button className="px-4 py-2 text-[#414754] hover:text-[#181c20] font-bold rounded-lg cursor-pointer">
-            Weekly
-          </button>
         </div>
       </section>
 
@@ -177,13 +166,11 @@ export default function ScheduleView({ scheduleList }: ScheduleViewProps) {
 
         {/* Day detail panel */}
         {selectedDayNum && (
-          <div className="mt-2 p-4 bg-[#f7f9ff] rounded-2xl border border-[#c1c6d7]/20 animate-fade-in">
+          <div className="mt-2 p-4 bg-[#f7f9ff] rounded-2xl border border-[#c1c6d7]/20">
             <div className="flex justify-between items-center mb-3">
               <h4 className="font-bold text-sm text-[#181c20]">
                 {MONTH_NAMES[viewMonth]} {parseInt(selectedDayNum, 10)}
-                {selectedEvents.length > 0
-                  ? ` — ${selectedEvents.length} event${selectedEvents.length > 1 ? 's' : ''}`
-                  : ' — No events'}
+                {selectedEvents.length > 0 && ` · ${selectedEvents.length} event${selectedEvents.length > 1 ? 's' : ''}`}
               </h4>
               <button onClick={() => setSelectedDayNum(null)} className="text-[#717786] hover:text-[#181c20] cursor-pointer">
                 <span className="material-symbols-outlined text-[18px]">close</span>
@@ -202,7 +189,7 @@ export default function ScheduleView({ scheduleList }: ScheduleViewProps) {
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-[#717786] font-medium">No sport activities scheduled. Book a facility or join a session to add events!</p>
+              <p className="text-xs text-[#717786] font-medium">Nothing scheduled.</p>
             )}
           </div>
         )}

@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
-import { GameSession, UserProfile, Toast } from '../types';
+import { useState } from 'react';
+import { GameSession, Toast } from '../types';
 
 interface GameSessionsViewProps {
-  activeUser: UserProfile;
   gameSessions: GameSession[];
   searchQuery: string;
   onJoinSession: (id: string) => void;
@@ -11,59 +10,7 @@ interface GameSessionsViewProps {
   onSelectSession: (session: GameSession) => void;
 }
 
-const MOCK_ROSTER_POOL = [
-  { name: "Michael Chandra", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80", dept: "Information Systems" },
-  { name: "Aditya Wijaya", avatar: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=100&auto=format&fit=crop&q=80", dept: "Computer Science" },
-  { name: "Clara Setyawati", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80", dept: "Business Law" },
-  { name: "Rian Hidayat", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80", dept: "Management" },
-  { name: "Sarah Natasha", avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&auto=format&fit=crop&q=80", dept: "Visual Communication Design" },
-  { name: "David Setiawan", avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&auto=format&fit=crop&q=80", dept: "Cyber Security" },
-  { name: "Gaby Anastasia", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80", dept: "Accounting" }
-];
-
-function getRosterForSession(session: GameSession, activeUser: UserProfile) {
-  const members: { name: string; avatar: string; department?: string; isHost?: boolean }[] = [];
-  
-  const isHostActiveUser = session.hostName === activeUser.name;
-  members.push({
-    name: session.hostName,
-    avatar: session.hostAvatar,
-    department: isHostActiveUser ? activeUser.department : "Host Student",
-    isHost: true
-  });
-
-  if (session.hasJoined && !isHostActiveUser) {
-    members.push({
-      name: activeUser.name,
-      avatar: activeUser.avatar,
-      department: activeUser.department,
-      isHost: false
-    });
-  }
-
-  const targetCount = session.playersJoined;
-  let poolIndex = 0;
-  
-  const filteredPool = MOCK_ROSTER_POOL.filter(
-    p => p.name !== session.hostName && p.name !== activeUser.name
-  );
-
-  while (members.length < targetCount && poolIndex < filteredPool.length) {
-    const candidate = filteredPool[poolIndex];
-    members.push({
-      name: candidate.name,
-      avatar: candidate.avatar,
-      department: candidate.dept,
-      isHost: false
-    });
-    poolIndex++;
-  }
-  
-  return members;
-}
-
 export default function GameSessionsView({
-  activeUser,
   gameSessions,
   searchQuery,
   onJoinSession,
@@ -96,17 +43,14 @@ export default function GameSessionsView({
   const sportsCarouselOpts = ['All', 'Futsal', 'Basketball', 'Badminton', 'Tennis', 'E-Sports', 'Running'];
 
   return (
-    <div className="space-y-8 animate-fade-in select-none text-left">
+    <div className="space-y-8 select-none text-left">
       
-      {/* Header sections */}
+      {/* Header */}
       <section className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
         <div>
-          <h2 className="text-3xl md:text-4xl font-extrabold text-[#181c20] tracking-tight font-display mb-1">
+          <h2 className="text-3xl md:text-4xl font-extrabold text-[#181c20] tracking-tight font-display">
             Game Sessions
           </h2>
-          <p className="text-sm md:text-base text-[#414754] font-medium max-w-2xl leading-relaxed">
-            Join competitive or casual pick-up games happening live across our campuses. Bond with fellow students, find team substitutes, and stay active.
-          </p>
         </div>
 
         <button 
@@ -118,7 +62,7 @@ export default function GameSessionsView({
         </button>
       </section>
 
-      {/* Subpage View Toggle (All Sessions vs My Joined Sessions) */}
+      {/* All / Joined toggle */}
       <div className="flex bg-[#e5e8ee] p-1 rounded-xl text-xs font-bold border border-[#c1c6d7]/10 w-fit">
         <button 
           onClick={() => setActiveSubTab('all')}
@@ -126,7 +70,7 @@ export default function GameSessionsView({
             activeSubTab === 'all' ? 'bg-white text-[#0059bb] shadow-2xs' : 'text-[#414754] hover:text-[#181c20]'
           }`}
         >
-          All Sessions
+          All
         </button>
         <button 
           onClick={() => setActiveSubTab('joined')}
@@ -134,11 +78,11 @@ export default function GameSessionsView({
             activeSubTab === 'joined' ? 'bg-white text-[#0059bb] shadow-2xs' : 'text-[#414754] hover:text-[#181c20]'
           }`}
         >
-          My Joined Sessions
+          Joined
         </button>
       </div>
 
-      {/* Quick horizontal slide filters carousel */}
+      {/* Sport filter */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 py-1.5 border-y border-[#c1c6d7]/15">
         <div className="flex gap-2.5 overflow-x-auto w-full pb-1.5 sm:pb-0 scrollbar-none">
           {sportsCarouselOpts.map((sport) => {
@@ -160,13 +104,12 @@ export default function GameSessionsView({
         </div>
       </div>
 
-      {/* Matchmaking grid board */}
+      {/* Session grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         
         {filteredSessions.map((session) => {
           const isCapacityFull = session.playersJoined >= session.playersMax;
           const isUserJoined = session.hasJoined;
-          const sessionRoster = getRosterForSession(session, activeUser);
 
           return (
             <div 
@@ -194,7 +137,7 @@ export default function GameSessionsView({
                 </div>
               </div>
 
-              {/* Core session info packet */}
+              {/* Session info */}
               <div className="p-5 flex-grow flex flex-col justify-between space-y-4">
                 
                 <div>
@@ -205,7 +148,7 @@ export default function GameSessionsView({
                     <span className="truncate">{session.location}</span>
                   </p>
 
-                  {/* Interval parameters */}
+                  {/* Time & lineup */}
                   <div className="flex justify-between items-center py-2.5 px-3.5 bg-[#f1f4f9] rounded-xl text-xs font-semibold border border-[#c1c6d7]/10">
                     <div className="flex flex-col">
                       <span className="text-[10px] text-[#717786] uppercase tracking-wider">Time Slot</span>
@@ -223,7 +166,7 @@ export default function GameSessionsView({
                   </div>
                 </div>
 
-                {/* Host identity profile details */}
+                {/* Host & join */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between pt-1.5 border-t border-[#f1f4f9]">
                     <div className="flex items-center gap-2.5">
@@ -233,37 +176,20 @@ export default function GameSessionsView({
                         className="w-8 h-8 rounded-full object-cover border shadow-2xs"
                         referrerPolicy="no-referrer"
                       />
-                      <div>
-                        <p className="text-xs font-bold text-[#181c20] leading-none">{session.hostName}</p>
-                        <p className="text-[9px] uppercase tracking-wider text-[#717786] mt-1 font-bold">Host ID: {session.hostId}</p>
-                      </div>
+                      <p className="text-xs font-bold text-[#181c20] leading-none">{session.hostName}</p>
                     </div>
                   </div>
 
-                  {/* Lineup Members sub-window display (specifically in joined view) */}
-                  {activeSubTab === 'joined' && (
-                    <div className="bg-[#f7f9ff] p-3 rounded-xl border border-[#c1c6d7]/10 space-y-2">
-                      <p className="text-[9px] uppercase tracking-wider text-[#717786] font-bold">Lineup Members ({session.playersJoined}):</p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {sessionRoster.map((p, idx) => (
-                          <div key={idx} className="flex items-center gap-1.5 bg-white px-2 py-1 rounded-lg text-[9px] font-bold border border-[#c1c6d7]/10" title={p.name}>
-                            <img src={p.avatar} alt={p.name} className="w-4.5 h-4.5 rounded-full object-cover border" referrerPolicy="no-referrer" />
-                            <span className="truncate max-w-16">{p.name.split(' ')[0]}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
 
-                  {/* Join buttons triggers */}
+                  {/* Join button */}
                   <button 
                     onClick={(e) => {
                       e.stopPropagation();
                       onJoinSession(session.id);
                       onShowToast(
                         isUserJoined 
-                          ? `Left lineup for "${session.title}"` 
-                          : `Joined "${session.title}"! Added to schedule & to-do list.`,
+                          ? `Left "${session.title}".`
+                          : `Joined "${session.title}".`,
                         isUserJoined ? 'info' : 'success'
                       );
                     }}
@@ -288,26 +214,6 @@ export default function GameSessionsView({
           );
         })}
 
-        {/* Empty State custom invite card (designed placeholder) */}
-        {activeSubTab === 'all' && (
-          <div className="bg-[#f1f4f9]/50 border-2 border-dashed border-[#c1c6d7]/40 rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-4 h-full min-h-[340px]">
-            <div className="w-14 h-14 bg-[#e5e8ee] text-[#414754] rounded-full flex items-center justify-center">
-              <span className="material-symbols-outlined text-2xl">person_add</span>
-            </div>
-            <div>
-              <h4 className="font-extrabold text-base text-[#181c20] font-display">Don't see your sport?</h4>
-              <p className="text-xs text-[#717786] max-w-[200px] mx-auto mt-1 font-medium leading-relaxed">
-                Launch a sports match and meet active students around the campus.
-              </p>
-            </div>
-            <button 
-              onClick={onOpenCreateMatch}
-              className="px-5 py-2.5 bg-[#e0e3e8] hover:bg-[#e5e8ee] text-[#181c20] font-bold text-xs rounded-xl border border-[#c1c6d7]/20 transition-all cursor-pointer shadow-3xs"
-            >
-              Create Custom Game
-            </button>
-          </div>
-        )}
 
       </div>
 
@@ -315,10 +221,7 @@ export default function GameSessionsView({
         <div className="text-center py-16 bg-white rounded-3xl border border-dashed border-[#c1c6d7]/35 p-8">
           <span className="material-symbols-outlined text-[#717786] text-5xl mb-2">sports_basketball</span>
           <p className="text-base font-bold text-[#181c20]">
-            {activeSubTab === 'joined' ? "You haven't joined any game sessions yet." : "No matchmaking sessions found."}
-          </p>
-          <p className="text-xs text-[#717786] mt-0.5">
-            {activeSubTab === 'joined' ? "Explore and join sessions from the 'All Sessions' tab!" : "Change selected sport filters or create a custom match above!"}
+            {activeSubTab === 'joined' ? "You haven't joined any sessions yet." : 'No sessions found.'}
           </p>
         </div>
       )}

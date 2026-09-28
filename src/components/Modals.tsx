@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState, useMemo, useEffect, FormEvent } from 'react';
 import { ForumPost, Facility, GameSession, UserProfile, Toast } from '../types';
 
 // ─── StartMatchModal ────────────────────────────────────────────────────────
@@ -8,7 +8,6 @@ interface StartMatchModalProps {
   onClose: () => void;
   activeUser: UserProfile;
   onCreateMatch: (newMatch: Partial<GameSession>) => void;
-  onShowToast: (message: string, type?: Toast['type']) => void;
   facilities: Facility[];
   defaultLocation?: string;
 }
@@ -46,7 +45,6 @@ export function StartMatchModal({
   onClose,
   activeUser,
   onCreateMatch,
-  onShowToast,
   facilities,
   defaultLocation
 }: StartMatchModalProps) {
@@ -59,12 +57,12 @@ export function StartMatchModal({
   const [formError, setFormError] = useState('');
 
   // Filter venues when sport changes
-  const filteredVenues = React.useMemo(() => {
+  const filteredVenues = useMemo(() => {
     return getFacilitiesForSport(sport, facilities);
   }, [sport, facilities]);
 
   // Sync sport selection and auto-location
-  React.useEffect(() => {
+  useEffect(() => {
     if (sport === 'E-Sports') {
       setLocation('Online');
     } else {
@@ -75,7 +73,7 @@ export function StartMatchModal({
     }
   }, [sport, filteredVenues, location]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (isOpen) {
       if (defaultLocation) {
         setLocation(defaultLocation);
@@ -99,10 +97,10 @@ export function StartMatchModal({
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!title || !location) {
-      setFormError('Please fill in the match title and location.');
+      setFormError('Title and venue are required.');
       return;
     }
     setFormError('');
@@ -129,13 +127,10 @@ export function StartMatchModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-[#181c20]/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-all animate-fade-in select-none">
+    <div className="fixed inset-0 bg-[#181c20]/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-all select-none">
       <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden transform transition-all scale-100 flex flex-col max-h-[90vh]">
         <div className="px-6 py-5 bg-[#0059bb] text-white flex justify-between items-center bg-gradient-to-r from-[#0059bb] to-[#0070ea]">
-          <div>
-            <h3 className="text-xl font-bold font-display leading-tight">Host a New Match</h3>
-            <p className="text-[11px] opacity-80 mt-0.5">Bring campus athletes together and kick things off.</p>
-          </div>
+          <h3 className="text-xl font-bold font-display leading-tight">Host a Match</h3>
           <button onClick={onClose} className="p-1 rounded-full hover:bg-white/10 text-white transition-colors cursor-pointer">
             <span className="material-symbols-outlined text-[24px]">close</span>
           </button>
@@ -143,9 +138,9 @@ export function StartMatchModal({
 
         <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4 flex-1 text-left">
           <div>
-            <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Match Title / Activity</label>
+            <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Title</label>
             <input
-              type="text" required placeholder="e.g. 3v3 Half-Court Hoop, Futsal Friendly scrim!"
+              type="text" required placeholder="e.g. 3v3 Half-Court"
               value={title} onChange={(e) => setTitle(e.target.value)}
               className="w-full bg-[#f1f4f9] border border-[#c1c6d7]/30 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-[#0059bb]/10 outline-none"
             />
@@ -153,26 +148,26 @@ export function StartMatchModal({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Sport Type</label>
+              <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Sport</label>
               <select value={sport} onChange={(e) => setSport(e.target.value)} className="w-full bg-[#f1f4f9] border border-[#c1c6d7]/30 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-[#0059bb]/10 outline-none cursor-pointer">
                 {['Futsal', 'Basketball', 'Tennis', 'Badminton', 'E-Sports', 'Running'].map(s => <option key={s} value={s}>{s}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Game Level</label>
+              <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Level</label>
               <select value={level} onChange={(e) => setLevel(e.target.value)} className="w-full bg-[#f1f4f9] border border-[#c1c6d7]/30 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-[#0059bb]/10 outline-none cursor-pointer">
                 <option value="Casual">Casual</option>
-                <option value="Competitive">Competitive (Ranked)</option>
-                <option value="All Levels">All Levels Welcome</option>
+                <option value="Competitive">Competitive</option>
+                <option value="All Levels">All Levels</option>
               </select>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Time Interval</label>
+              <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Time</label>
               <input
-                type="text" required placeholder="e.g. 16:30 - 18:00 (Today)"
+                type="text" required placeholder="16:30 - 18:00"
                 value={time} onChange={(e) => setTime(e.target.value)}
                 className="w-full bg-[#f1f4f9] border border-[#c1c6d7]/30 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-[#0059bb]/10 outline-none"
               />
@@ -188,20 +183,16 @@ export function StartMatchModal({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Location / Court Venue</label>
+            <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Venue</label>
             
             {sport === 'E-Sports' ? (
               <div className="p-4 bg-[#f1f4f9] rounded-2xl border border-[#c1c6d7]/35 flex flex-col items-center justify-center text-center space-y-2 py-6">
                 <span className="material-symbols-outlined text-[32px] text-[#0059bb]">laptop_mac</span>
-                <div>
-                  <h4 className="font-bold text-sm text-[#181c20]">Online Match Session</h4>
-                  <p className="text-[10px] text-[#717786] mt-0.5">This E-Sports match is set to Online. No physical campus court booking required.</p>
-                </div>
+                <h4 className="font-bold text-sm text-[#181c20]">Online</h4>
               </div>
             ) : (
               <div className="relative flex items-center group/carousel">
-                {/* Horizontal Sliding Carousel */}
-                <div className="flex gap-3 overflow-x-auto py-1 scrollbar-none w-full px-0.5" id="modal-venue-carousel">
+                <div className="flex gap-3 overflow-x-auto py-1 scrollbar-none w-full px-0.5">
                   {filteredVenues.map((fac) => {
                     const isSelected = fac.title === location;
                     return (
@@ -218,7 +209,7 @@ export function StartMatchModal({
                         <div className="h-16 relative bg-[#ebeef3] shrink-0">
                           <img src={fac.image} alt={fac.title} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                           {isSelected && (
-                            <div className="absolute top-1 right-1 w-5 h-5 bg-[#0059bb] rounded-full flex items-center justify-center text-white shadow-sm border border-white/20 animate-scale-in">
+                            <div className="absolute top-1 right-1 w-5 h-5 bg-[#0059bb] rounded-full flex items-center justify-center text-white shadow-sm border border-white/20">
                               <span className="material-symbols-outlined text-[12px] font-bold">check</span>
                             </div>
                           )}
@@ -239,11 +230,6 @@ export function StartMatchModal({
             )}
           </div>
 
-          <div className="p-3 bg-[#f7f9ff] rounded-xl text-left border border-[#c1c6d7]/20">
-            <p className="text-xs text-[#414754]/90 font-medium">
-              🌟 You are hosting this match as <strong>{activeUser.name}</strong>. The schedule will automatically synchronize onto your personal calendar.
-            </p>
-          </div>
 
           {formError && (
             <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs font-semibold text-red-700 flex items-center gap-2">
@@ -273,10 +259,9 @@ interface StartDiscussionModalProps {
   onClose: () => void;
   activeUser: UserProfile;
   onCreateThread: (newPost: Partial<ForumPost>) => void;
-  onShowToast: (message: string, type?: Toast['type']) => void;
 }
 
-export function StartDiscussionModal({ isOpen, onClose, activeUser, onCreateThread, onShowToast }: StartDiscussionModalProps) {
+export function StartDiscussionModal({ isOpen, onClose, activeUser, onCreateThread }: StartDiscussionModalProps) {
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('Hobby Talks');
   const [tag, setTag] = useState('RANDOM');
@@ -286,10 +271,10 @@ export function StartDiscussionModal({ isOpen, onClose, activeUser, onCreateThre
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!title || !body) {
-      setFormError('Title and discussion content are required.');
+      setFormError('Title and content are required.');
       return;
     }
     setFormError('');
@@ -313,13 +298,10 @@ export function StartDiscussionModal({ isOpen, onClose, activeUser, onCreateThre
   };
 
   return (
-    <div className="fixed inset-0 bg-[#181c20]/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-all animate-fade-in select-none">
+    <div className="fixed inset-0 bg-[#181c20]/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-all select-none">
       <div className="bg-white rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden transform transition-all scale-100 flex flex-col max-h-[90vh]">
         <div className="px-6 py-5 bg-[#0059bb] text-white flex justify-between items-center bg-gradient-to-r from-[#0059bb] to-[#0070ea]">
-          <div>
-            <h3 className="text-xl font-bold font-display leading-tight">Start a Discussion</h3>
-            <p className="text-[11px] opacity-80 mt-0.5">Share thoughts, seek athletic feedback, or find scrimmage teammates.</p>
-          </div>
+          <h3 className="text-xl font-bold font-display leading-tight">Start a Discussion</h3>
           <button onClick={onClose} className="p-1 rounded-full hover:bg-white/10 text-white transition-colors cursor-pointer">
             <span className="material-symbols-outlined text-[24px]">close</span>
           </button>
@@ -327,9 +309,9 @@ export function StartDiscussionModal({ isOpen, onClose, activeUser, onCreateThre
 
         <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4 flex-grow text-left">
           <div>
-            <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Discussion Title</label>
+            <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Title</label>
             <input
-              type="text" required placeholder="Write a clear, catchy subject line..."
+              type="text" required placeholder="What's it about?"
               value={title} onChange={(e) => setTitle(e.target.value)}
               className="w-full bg-[#f1f4f9] border border-[#c1c6d7]/30 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-[#0059bb]/10 outline-none"
             />
@@ -337,14 +319,14 @@ export function StartDiscussionModal({ isOpen, onClose, activeUser, onCreateThre
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Category Board</label>
+              <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Category</label>
               <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full bg-[#f1f4f9] border border-[#c1c6d7]/30 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-[#0059bb]/10 outline-none cursor-pointer">
                 <option value="Hobby Talks">Hobby Talks</option>
                 <option value="Training Tips">Training Tips</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Tag Code</label>
+              <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Tag</label>
               <select value={tag} onChange={(e) => setTag(e.target.value)} className="w-full bg-[#f1f4f9] border border-[#c1c6d7]/30 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-[#0059bb]/10 outline-none cursor-pointer">
                 <option value="RANDOM">RANDOM</option>
                 <option value="ACTIVITIES">ACTIVITIES</option>
@@ -355,32 +337,21 @@ export function StartDiscussionModal({ isOpen, onClose, activeUser, onCreateThre
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Discussion Content</label>
+            <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Content</label>
             <textarea
-              rows={4} required placeholder="Provide ample context so other campus athletes can respond constructively..."
+              rows={4} required
               value={body} onChange={(e) => setBody(e.target.value)}
               className="w-full bg-[#f1f4f9] border border-[#c1c6d7]/30 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-[#0059bb]/10 outline-none resize-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Attach Image URL (Optional)</label>
+            <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-1.5">Image URL (optional)</label>
             <input
-              type="url" placeholder="e.g. https://images.unsplash.com/... or leave blank"
+              type="url" placeholder="https://..."
               value={imageUrl} onChange={(e) => setImageUrl(e.target.value)}
               className="w-full bg-[#f1f4f9] border border-[#c1c6d7]/30 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-[#0059bb]/10 outline-none"
             />
-            <div
-              className="mt-2 border-2 border-dashed border-[#c1c6d7]/40 rounded-xl p-4 text-center cursor-pointer hover:bg-[#f7f9ff] transition-all"
-              onClick={() => {
-                setImageUrl('https://images.unsplash.com/photo-1544698310-74ea9d1c8258?w=800&auto=format&fit=crop');
-                onShowToast('Linked a sample campus sports image.', 'info');
-              }}
-            >
-              <span className="material-symbols-outlined text-[#717786] text-3xl">upload_file</span>
-              <p className="text-xs font-semibold text-[#414754] mt-1.5">Simulate File Drag-and-Drop or Upload</p>
-              <p className="text-[10px] text-[#717786] mt-0.5">Accepts athletic action pictures or campus activity shots.</p>
-            </div>
           </div>
 
           {formError && (
@@ -410,17 +381,16 @@ interface ForumDetailModalProps {
   post: ForumPost | null;
   isOpen: boolean;
   onClose: () => void;
-  activeUser: UserProfile;
   onPostComment: (postId: string, commentText: string) => void;
   onVotePost: (postId: string, direction: 'up' | 'down') => void;
 }
 
-export function ForumDetailModal({ post, isOpen, onClose, activeUser, onPostComment, onVotePost }: ForumDetailModalProps) {
+export function ForumDetailModal({ post, isOpen, onClose, onPostComment, onVotePost }: ForumDetailModalProps) {
   const [commentText, setCommentText] = useState('');
 
   if (!isOpen || !post) return null;
 
-  const handleSendComment = (e: React.FormEvent) => {
+  const handleSendComment = (e: FormEvent) => {
     e.preventDefault();
     if (!commentText.trim()) return;
     onPostComment(post.id, commentText);
@@ -428,13 +398,13 @@ export function ForumDetailModal({ post, isOpen, onClose, activeUser, onPostComm
   };
 
   return (
-    <div className="fixed inset-0 bg-[#181c20]/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-all animate-fade-in select-none">
+    <div className="fixed inset-0 bg-[#181c20]/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-all select-none">
       <div className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden transform transition-all scale-100 flex flex-col h-[85vh]">
 
         <div className="px-6 py-4 border-b border-[#c1c6d7]/20 flex justify-between items-center bg-[#f7f9ff]">
           <div className="flex items-center gap-1.5 text-[#0059bb] font-bold text-xs uppercase tracking-widest">
             <span className="material-symbols-outlined text-[18px]">forum</span>
-            <span>Thread conversation</span>
+            <span>Thread</span>
           </div>
           <button onClick={onClose} className="p-1 rounded-full hover:bg-[#f1f4f9] text-[#414754] transition-colors cursor-pointer">
             <span className="material-symbols-outlined text-[24px]">close</span>
@@ -447,7 +417,7 @@ export function ForumDetailModal({ post, isOpen, onClose, activeUser, onPostComm
               <img src={post.avatar} alt={post.author} className="w-10 h-10 rounded-full object-cover shadow-xs border" referrerPolicy="no-referrer" />
               <div>
                 <span className="font-bold text-sm text-[#181c20] block">{post.author}</span>
-                <span className="text-[11px] text-[#717786]">{post.timeAgo} • category: <strong>{post.category}</strong></span>
+                <span className="text-[11px] text-[#717786]">{post.timeAgo} · {post.category}</span>
               </div>
               <span className="ml-auto bg-[#ebeef3] text-[#414754] px-2.5 py-1 rounded text-[10px] font-bold tracking-wider">{post.tag}</span>
             </div>
@@ -475,13 +445,13 @@ export function ForumDetailModal({ post, isOpen, onClose, activeUser, onPostComm
               </div>
               <div className="flex items-center gap-2 text-xs text-[#717786] font-semibold">
                 <span className="material-symbols-outlined text-[18px]">chat_bubble</span>
-                <span>{post.comments.length} replies</span>
+                <span>{post.comments.length} {post.comments.length === 1 ? 'reply' : 'replies'}</span>
               </div>
             </div>
           </div>
 
           <div className="space-y-4">
-            <h4 className="font-bold text-xs text-[#414754] uppercase tracking-wider px-1">Replies / Comments ({post.comments.length})</h4>
+            <h4 className="font-bold text-xs text-[#414754] uppercase tracking-wider px-1">Replies ({post.comments.length})</h4>
             {post.comments.length > 0 ? (
               <div className="space-y-3 pl-2 border-l-2 border-[#f1f4f9]">
                 {post.comments.map((comment) => (
@@ -499,7 +469,7 @@ export function ForumDetailModal({ post, isOpen, onClose, activeUser, onPostComm
               </div>
             ) : (
               <div className="p-8 text-center bg-[#f7f9ff] rounded-2xl border border-dashed border-[#c1c6d7]/30">
-                <p className="text-xs text-[#717786] font-medium">No replies yet. Be the first to start the dialog trail!</p>
+                <p className="text-xs text-[#717786] font-medium">No replies yet.</p>
               </div>
             )}
           </div>
@@ -509,7 +479,7 @@ export function ForumDetailModal({ post, isOpen, onClose, activeUser, onPostComm
           <input
             type="text" required
             value={commentText} onChange={(e) => setCommentText(e.target.value)}
-            placeholder={`Reply to ${post.author} as student...`}
+            placeholder="Write a reply..."
             className="flex-1 bg-white border border-[#c1c6d7]/30 rounded-xl px-4 py-3 text-xs font-semibold focus:ring-1 focus:ring-[#0059bb]/40 outline-none"
           />
           <button type="submit" className="bg-[#fe6b00] hover:bg-[#fe6b00]/90 text-white font-bold px-5 rounded-xl transition-all cursor-pointer shadow-sm text-xs flex items-center justify-center gap-1.5 active:scale-95">
@@ -529,7 +499,6 @@ interface FacilityBookModalProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirmBooking: (facId: string, day: string, month: string, year: string, time: string, titleName: string) => void;
-  onShowToast: (message: string, type?: Toast['type']) => void;
 }
 
 interface DayOption {
@@ -560,7 +529,7 @@ const TIME_SLOTS = [
   '15:00 - 16:30', '17:00 - 18:30', '19:00 - 20:30'
 ];
 
-export function FacilityBookModal({ facility, isOpen, onClose, onConfirmBooking, onShowToast }: FacilityBookModalProps) {
+export function FacilityBookModal({ facility, isOpen, onClose, onConfirmBooking }: FacilityBookModalProps) {
   const daysList = buildDaysList();
   const [selectedDayObj, setSelectedDayObj] = useState<DayOption>(daysList[0]);
   const [selectedTimeSlot, setSelectedTimeSlot] = useState('');
@@ -588,7 +557,7 @@ export function FacilityBookModal({ facility, isOpen, onClose, onConfirmBooking,
   };
 
   return (
-    <div className="fixed inset-0 bg-[#181c20]/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-all animate-fade-in select-none">
+    <div className="fixed inset-0 bg-[#181c20]/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-all select-none">
       <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden transform transition-all scale-100 flex flex-col">
 
         <div className="h-40 relative bg-[#ebeef3]">
@@ -599,7 +568,7 @@ export function FacilityBookModal({ facility, isOpen, onClose, onConfirmBooking,
           </button>
           <div className="absolute bottom-4 left-4 text-white text-left">
             <span className="bg-[#fe6b00] text-white text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full mb-1 inline-block">
-              {facility.pricePerHour === 0 ? 'FREE / Open Play' : `Rp ${facility.pricePerHour.toLocaleString('id-ID')} / hr`}
+              {facility.pricePerHour === 0 ? 'Free' : `Rp ${facility.pricePerHour.toLocaleString('id-ID')} / hr`}
             </span>
             <h3 className="text-lg font-bold font-display leading-tight">{facility.title}</h3>
             <p className="text-[10px] opacity-80 mt-0.5 flex items-center gap-0.5">
@@ -610,7 +579,7 @@ export function FacilityBookModal({ facility, isOpen, onClose, onConfirmBooking,
 
         <div className="p-5 text-left space-y-4">
           <div>
-            <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-2">1. Choose Date</label>
+            <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-2">Date</label>
             <div className="flex gap-1.5 overflow-x-auto pb-1">
               {daysList.map((d) => (
                 <button
@@ -629,7 +598,7 @@ export function FacilityBookModal({ facility, isOpen, onClose, onConfirmBooking,
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-2">2. Available Slots</label>
+            <label className="block text-xs font-bold text-[#414754] uppercase tracking-wider mb-2">Time</label>
             <div className="grid grid-cols-2 gap-2">
               {TIME_SLOTS.map((slot) => (
                 <button
@@ -653,23 +622,16 @@ export function FacilityBookModal({ facility, isOpen, onClose, onConfirmBooking,
             )}
           </div>
 
-          <div className="p-3 bg-[#f7f9ff] rounded-xl border border-[#c1c6d7]/20 text-xs text-[#414754] space-y-1">
-            <div className="flex justify-between font-bold text-[#181c20]">
-              <span>Rental Charge (1 block - 1.5 hr)</span>
-              <span>{facility.pricePerHour === 0 ? 'FREE' : `Rp ${(facility.pricePerHour * 1.5).toLocaleString('id-ID')}`}</span>
-            </div>
-            <p className="opacity-80 leading-snug">
-              {facility.pricePerHour === 0 
-                ? 'This public facility is free to play for all students. No billing required.' 
-                : 'Billing gets automatically compiled and processed onto your Student ID invoice system.'}
-            </p>
+          <div className="p-3 bg-[#f7f9ff] rounded-xl border border-[#c1c6d7]/20 text-xs flex justify-between font-bold text-[#181c20]">
+            <span>Total (1.5 hr)</span>
+            <span>{facility.pricePerHour === 0 ? 'Free' : `Rp ${(facility.pricePerHour * 1.5).toLocaleString('id-ID')}`}</span>
           </div>
 
           <button
             type="button" onClick={handleBookSubmit}
             className="w-full bg-[#fe6b00] hover:bg-[#fe6b00]/90 text-white font-bold py-3.5 rounded-xl transition-all cursor-pointer shadow-md text-sm text-center block active:scale-95"
           >
-            Confirm Reservation
+            Confirm Booking
           </button>
         </div>
       </div>
@@ -679,7 +641,8 @@ export function FacilityBookModal({ facility, isOpen, onClose, onConfirmBooking,
 
 // ─── SessionDetailModal ──────────────────────────────────────────────────────
 
-const MOCK_ROSTER_POOL = [
+// Stand-in players so the lineup matches playersJoined in the demo.
+const DEMO_PLAYERS = [
   { name: "Michael Chandra", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80", dept: "Information Systems" },
   { name: "Aditya Wijaya", avatar: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=100&auto=format&fit=crop&q=80", dept: "Computer Science" },
   { name: "Clara Setyawati", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80", dept: "Business Law" },
@@ -712,7 +675,7 @@ function getRosterForSession(session: GameSession, activeUser: UserProfile) {
   const targetCount = session.playersJoined;
   let poolIndex = 0;
   
-  const filteredPool = MOCK_ROSTER_POOL.filter(
+  const filteredPool = DEMO_PLAYERS.filter(
     p => p.name !== session.hostName && p.name !== activeUser.name
   );
 
@@ -764,14 +727,14 @@ export function SessionDetailModal({
     onJoinSession(session.id);
     onShowToast(
       isUserJoined 
-        ? `Left match "${session.title}"` 
-        : `Joined match "${session.title}"! Added to schedule & to-do list.`,
+        ? `Left "${session.title}".`
+        : `Joined "${session.title}".`,
       isUserJoined ? 'info' : 'success'
     );
   };
 
   return (
-    <div className="fixed inset-0 bg-[#181c20]/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-all animate-fade-in select-none">
+    <div className="fixed inset-0 bg-[#181c20]/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-all select-none">
       <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden transform transition-all scale-100 flex flex-col max-h-[90vh]">
         
         {/* Banner */}
@@ -821,7 +784,7 @@ export function SessionDetailModal({
           <div className="space-y-3">
             <div className="flex justify-between items-center px-1">
               <h4 className="text-xs font-bold text-[#414754] uppercase tracking-wider">
-                Lineup Roster ({session.playersJoined} / {session.playersMax})
+                Lineup ({session.playersJoined}/{session.playersMax})
               </h4>
               {isCapacityFull && !isUserJoined && (
                 <span className="text-[10px] text-[#fe6b00] font-black uppercase tracking-wider">Lineup Full</span>
@@ -866,19 +829,19 @@ export function SessionDetailModal({
             onClick={onClose} 
             className="flex-1 border border-[#c1c6d7] hover:bg-[#ebeef3] text-[#414754] font-bold py-3 rounded-xl transition-all cursor-pointer text-xs uppercase"
           >
-            Go Back
+            Close
           </button>
           
           {showDeleteBtn && (
             <button 
               type="button" 
               onClick={() => {
-                if (window.confirm('Are you sure you want to cancel and delete this session completely? This will remove it from all schedules.')) {
+                if (window.confirm('Delete this session?')) {
                   onDeleteSession?.(session.id);
                   onClose();
                 }
               }}
-              className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl transition-all cursor-pointer text-xs uppercase shadow-xs active:scale-97 text-center animate-fade-in"
+              className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl transition-all cursor-pointer text-xs uppercase shadow-xs active:scale-97 text-center"
             >
               Delete Session
             </button>

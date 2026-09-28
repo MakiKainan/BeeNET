@@ -1,13 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { UserProfile, ForumPost, Facility, GameSession, Task, ScheduleItem, Toast } from './types';
-import {
-  USER_PROFILES,
-  INITIAL_FACILITIES,
-  INITIAL_SESSIONS,
-  INITIAL_POSTS,
-  INITIAL_TASKS,
-  INITIAL_SCHEDULE
-} from './store';
+import { INITIAL_FACILITIES } from './store';
 
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
@@ -29,22 +22,23 @@ import {
 
 import { pb } from './pocketbase';
 
+const BANNER_KEY = 'beenet_campaign_banner_v2';
+
 export default function App() {
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   
-  const [users, setUsers] = useState<UserProfile[]>([]);
   const [activeUser, setActiveUser] = useState<UserProfile | null>(() => {
     return pb.authStore.model ? (pb.authStore.model as any) : null;
   });
 
   const [campaignBanner, setCampaignBanner] = useState(() => {
-    const saved = localStorage.getItem('beenet_campaign_banner_clean_v1');
+    const saved = localStorage.getItem(BANNER_KEY);
     return saved ? JSON.parse(saved) : {
-      title: 'Train for Rector Cup 2026!',
-      subtitle: 'Verified student programs starting early next months.',
-      image: 'https://student.binus.ac.id/wp-content/uploads/2018/09/RECTOR-CUP-OFFICIAL-FLAG-PRINT-size-150x100-Cm.jpg'
+      title: 'Rector Cup 2026',
+      subtitle: 'Team registration opens next month.',
+      image: 'https://images.unsplash.com/photo-1544698310-74ea9d1c8258?w=1200&auto=format&fit=crop'
     };
   });
 
@@ -70,32 +64,6 @@ export default function App() {
   const dismissToast = useCallback((id: string) => {
     setToasts(prev => prev.filter(t => t.id !== id));
   }, []);
-
-  // Fetch users & setup real-time/sync details
-  useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const records = await pb.collection('users').getFullList();
-        setUsers(records.map(r => ({
-          id: r.id,
-          name: r.name,
-          email: r.email,
-          department: r.department,
-          avatar: r.avatar,
-          level: r.level,
-          athleteTier: r.athleteTier,
-          points: r.points,
-          futsalProgress: r.futsalProgress,
-          basketballProgress: r.basketballProgress,
-          tennisProgress: r.tennisProgress
-        })));
-      } catch (err) {
-        console.error("Failed to fetch users from PocketBase", err);
-      }
-    };
-
-    fetchUsers();
-  }, [activeUser]);
 
   // Load user data on activeUser changes
   useEffect(() => {
@@ -176,15 +144,15 @@ export default function App() {
   const handleUpdateCampaign = (title: string, subtitle: string, image: string) => {
     const updated = { title, subtitle, image };
     setCampaignBanner(updated);
-    localStorage.setItem('beenet_campaign_banner_clean_v1', JSON.stringify(updated));
-    showToast('Dashboard campaign banner updated successfully!', 'success');
+    localStorage.setItem(BANNER_KEY, JSON.stringify(updated));
+    showToast('Banner updated.', 'success');
   };
 
   const handleDeletePost = async (postId: string) => {
     try {
       await pb.collection('forum_posts').delete(postId);
       setForumPosts(prev => prev.filter(p => p.id !== postId));
-      showToast('Forum post deleted successfully.', 'success');
+      showToast('Post deleted.', 'success');
     } catch (err) {
       console.error("Failed to delete post", err);
     }
@@ -215,26 +183,21 @@ export default function App() {
       }
       setTodoList(prev => prev.filter(t => t.id !== `task_sess_${sessionId}`));
 
-      showToast('Game session cancelled and deleted completely.', 'success');
+      showToast('Session deleted.', 'success');
     } catch (err) {
       console.error("Failed to delete session", err);
     }
   };
 
-  const handleRegister = (newUser: UserProfile): boolean => {
-    setUsers(prev => {
-      if (prev.some(u => u.email.toLowerCase() === newUser.email.toLowerCase())) return prev;
-      return [...prev, newUser];
-    });
-    showToast(`Account for ${newUser.name} created successfully!`, 'success');
-    return true;
+  const handleRegister = () => {
+    showToast('Account created. You can log in now.', 'success');
   };
 
-  const handleLogin = (email: string) => {
+  const handleLogin = () => {
     const foundUser = pb.authStore.model ? (pb.authStore.model as any) : null;
     if (foundUser) {
       setActiveUser(foundUser);
-      showToast(`Logged in successfully as ${foundUser.name}!`, 'success');
+      showToast(`Welcome back, ${foundUser.name.split(' ')[0]}.`, 'success');
       
       if (foundUser.department === 'Computer Science') {
         setCurrentTab('schedule');
@@ -249,33 +212,7 @@ export default function App() {
   const handleLogout = () => {
     pb.authStore.clear();
     setActiveUser(null);
-    showToast('Logged out successfully.', 'info');
-  };
-
-  const handleUserChange = async (newUser: UserProfile) => {
-    try {
-      let password = 'user123';
-      if (newUser.email === 'kevin.admin@binus.ac.id') password = 'admin123';
-      else if (newUser.email === 'kevin.moderator@binus.ac.id') password = 'mod123';
-      else if (newUser.password) password = newUser.password;
-
-      await pb.collection('users').authWithPassword(newUser.email, password);
-      
-      const foundUser = pb.authStore.model ? (pb.authStore.model as any) : null;
-      if (foundUser) {
-        setActiveUser(foundUser);
-        setSearchQuery('');
-        if (foundUser.department === 'Computer Science') {
-          setCurrentTab('schedule');
-        } else if (foundUser.department === 'Moderator') {
-          setCurrentTab('sessions');
-        } else {
-          setCurrentTab('dashboard');
-        }
-      }
-    } catch (err) {
-      console.error("Failed to switch user", err);
-    }
+    showToast('Logged out.', 'info');
   };
 
   // FORUM ACTIONS
@@ -482,7 +419,7 @@ export default function App() {
       });
       setTodoList(prev => [taskRecord as any, ...prev]);
 
-      showToast(`Match "${matchRecord.title}" hosted! Added to your schedule.`, 'success');
+      showToast(`"${matchRecord.title}" created and added to your schedule.`, 'success');
     } catch (err) {
       console.error("Failed to host match", err);
     }
@@ -514,7 +451,7 @@ export default function App() {
       });
       setTodoList(prev => [taskRecord as any, ...prev]);
 
-      showToast(`Venue booked on ${day}/${month} at ${time}. Added to schedule!`, 'success');
+      showToast(`Booked for ${day}/${month}, ${time}.`, 'success');
 
       const bookedFac = facilities.find(f => f.id === facId);
       if (bookedFac) {
@@ -564,7 +501,7 @@ export default function App() {
   if (!activeUser) {
     return (
       <div className="min-h-screen bg-[#f7f9ff]">
-        <LoginPage onLogin={handleLogin} allUsers={users} onRegister={handleRegister} />
+        <LoginPage onLogin={handleLogin} onRegister={handleRegister} />
         <ToastContainer toasts={toasts} onDismiss={dismissToast} />
       </div>
     );
@@ -599,7 +536,6 @@ export default function App() {
             onSelectPost={(post) => setSelectedForumPost(post)}
             onOpenCreateDiscussion={() => setIsDiscussionModalOpen(true)}
             onVotePost={handleVotePost}
-            onShowToast={showToast}
             onDeletePost={handleDeletePost}
           />
         );
@@ -610,13 +546,11 @@ export default function App() {
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             onBookNow={(fac) => setSelectedFacility(fac)}
-            onShowToast={showToast}
           />
         );
       case 'sessions':
         return (
           <GameSessionsView
-            activeUser={activeUser}
             gameSessions={gameSessions}
             searchQuery={searchQuery}
             onJoinSession={handleJoinSession}
@@ -627,38 +561,10 @@ export default function App() {
         );
       case 'schedule':
         return (
-          <ScheduleView
-            activeUser={activeUser}
-            scheduleList={scheduleList}
-          />
-        );
-      case 'settings':
-        return (
-          <div className="glass-card rounded-2xl p-8 max-w-2xl text-left space-y-6">
-            <h3 className="text-xl font-bold font-display text-[#181c20]">General Settings</h3>
-            <div className="space-y-4 text-sm">
-              <div className="p-4 bg-[#f1f4f9] rounded-xl">
-                <p className="font-bold text-[#181c20]">Student Profile Integration</p>
-                <p className="text-xs text-[#717786] mt-0.5">Integrate athletic records with Binus University academic scores.</p>
-              </div>
-              <div className="p-4 bg-[#f1f4f9] rounded-xl">
-                <p className="font-bold text-[#181c20]">Location Geolocation tracking</p>
-                <p className="text-xs text-[#717786] mt-0.5">Allow GPS tracking for mapping field routes.</p>
-              </div>
-            </div>
-          </div>
-        );
-      case 'support':
-        return (
-          <div className="glass-card rounded-2xl p-8 max-w-2xl text-left space-y-6">
-            <h3 className="text-xl font-bold font-display text-[#181c20]">BeeNET Administration & Support</h3>
-            <div className="space-y-4 text-sm">
-              <p className="text-[#414754] font-medium">Need help hosting matches, booking court sessions, or reporting forum spam? Contact group admins via email at support@beenet.edu or dial campus extension 4882.</p>
-            </div>
-          </div>
+          <ScheduleView scheduleList={scheduleList} />
         );
       default:
-        return <div className="p-12">Tab not implemented.</div>;
+        return null;
     }
   };
 
@@ -675,48 +581,31 @@ export default function App() {
 
       <div className="flex-grow flex flex-col md:pl-64 min-h-screen">
         <Header
-          currentTab={currentTab}
           activeUser={activeUser}
-          allUsers={users}
-          onUserChange={handleUserChange}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
           onMenuTrigger={() => setMobileMenuOpen(true)}
         />
 
         <main className="flex-1 p-6 md:p-8 max-w-7xl w-full mx-auto pb-24 md:pb-12 bg-[#f7f9ff]">
           {renderTabContent()}
 
-          <footer className="mt-16 border-t border-[#c1c6d7]/20 py-8 flex flex-col md:flex-row justify-between items-center gap-4 text-[#717786] text-xs">
-            <div className="flex items-center gap-2 select-none">
-              <span className="font-extrabold text-[#0059bb] font-display">BeeNET</span>
-              <span>© 2026 Group 12</span>
-            </div>
-            <div className="flex gap-6 font-semibold">
-              <button onClick={() => showToast('Privacy Policy: All booking data is compiled onto secure academic rosters.', 'info')} className="hover:text-[#0059bb] cursor-pointer">Privacy Policy</button>
-              <button onClick={() => showToast('Terms of Service: Respect athletic fields guidelines & show sportsmanship.', 'info')} className="hover:text-[#0059bb] cursor-pointer">Terms of Service</button>
-              <button onClick={() => showToast('Support: contact Admin helpdesk at admin-beenet@binus.ac.id', 'info')} className="hover:text-[#0059bb] cursor-pointer">Contact Admin</button>
-            </div>
+          <footer className="mt-16 border-t border-[#c1c6d7]/20 py-8 text-[#717786] text-xs select-none">
+            <span className="font-extrabold text-[#0059bb] font-display">BeeNET</span> © 2026 Group 12
           </footer>
         </main>
 
-        <nav className="md:hidden fixed bottom-0 left-0 w-full bg-white/90 backdrop-blur-xl border-t border-[#c1c6d7]/30 py-3.5 px-6 flex justify-between items-center z-40 shadow-md">
-          <button onClick={() => setCurrentTab('dashboard')} className={`flex flex-col items-center gap-1 ${currentTab === 'dashboard' ? 'text-[#0059bb]' : 'text-[#717786]'}`}>
-            <span className="material-symbols-outlined text-[22px]">dashboard</span>
-            <span className="text-[10px] font-bold">Home</span>
-          </button>
-          <button onClick={() => setCurrentTab('facilities')} className={`flex flex-col items-center gap-1 ${currentTab === 'facilities' ? 'text-[#0059bb]' : 'text-[#717786]'}`}>
-            <span className="material-symbols-outlined text-[22px]">stadium</span>
-            <span className="text-[10px] font-bold">Facilities</span>
-          </button>
-          <button onClick={() => setCurrentTab('forum')} className={`flex flex-col items-center gap-1 ${currentTab === 'forum' ? 'text-[#0059bb]' : 'text-[#717786]'}`}>
-            <span className="material-symbols-outlined text-[22px]">forum</span>
-            <span className="text-[10px] font-bold">Forum</span>
-          </button>
-          <button onClick={() => setCurrentTab('schedule')} className={`flex flex-col items-center gap-1 ${currentTab === 'schedule' ? 'text-[#0059bb]' : 'text-[#717786]'}`}>
-            <span className="material-symbols-outlined text-[22px]">calendar_month</span>
-            <span className="text-[10px] font-bold">Schedule</span>
-          </button>
+        <nav className="md:hidden fixed bottom-0 left-0 w-full bg-white/90 backdrop-blur-xl border-t border-[#c1c6d7]/30 py-3.5 px-4 flex justify-between items-center z-40 shadow-md">
+          {[
+            { id: 'dashboard', label: 'Home', icon: 'dashboard' },
+            { id: 'facilities', label: 'Facilities', icon: 'stadium' },
+            { id: 'sessions', label: 'Sessions', icon: 'sports_kabaddi' },
+            { id: 'forum', label: 'Forum', icon: 'forum' },
+            { id: 'schedule', label: 'Schedule', icon: 'calendar_month' },
+          ].map(t => (
+            <button key={t.id} onClick={() => { setCurrentTab(t.id); setSearchQuery(''); }} className={`flex flex-col items-center gap-1 ${currentTab === t.id ? 'text-[#0059bb]' : 'text-[#717786]'}`}>
+              <span className="material-symbols-outlined text-[22px]">{t.icon}</span>
+              <span className="text-[10px] font-bold">{t.label}</span>
+            </button>
+          ))}
         </nav>
       </div>
 
@@ -728,7 +617,6 @@ export default function App() {
         }}
         activeUser={activeUser}
         onCreateMatch={handleCreateMatch}
-        onShowToast={showToast}
         facilities={facilities}
         defaultLocation={defaultMatchLocation}
       />
@@ -737,13 +625,11 @@ export default function App() {
         onClose={() => setIsDiscussionModalOpen(false)}
         activeUser={activeUser}
         onCreateThread={handleCreateThread}
-        onShowToast={showToast}
       />
       <ForumDetailModal
         post={selectedForumPost}
         isOpen={selectedForumPost !== null}
         onClose={() => setSelectedForumPost(null)}
-        activeUser={activeUser}
         onPostComment={handlePostComment}
         onVotePost={handleVotePost}
       />
@@ -752,7 +638,6 @@ export default function App() {
         isOpen={selectedFacility !== null}
         onClose={() => setSelectedFacility(null)}
         onConfirmBooking={handleConfirmBooking}
-        onShowToast={showToast}
       />
       <SessionDetailModal
         session={selectedGameSession}

@@ -1,37 +1,14 @@
-import React from 'react';
 import { UserProfile } from '../types';
 
 interface HeaderProps {
-  currentTab: string;
   activeUser: UserProfile;
-  allUsers: UserProfile[];
-  onUserChange: (user: UserProfile) => void;
-  searchQuery: string;
-  onSearchChange: (query: string) => void;
   onMenuTrigger: () => void;
 }
 
 export default function Header({
-  currentTab,
   activeUser,
-  allUsers,
-  onUserChange,
-  searchQuery,
-  onSearchChange,
   onMenuTrigger,
 }: HeaderProps) {
-
-  const getSearchPlaceholder = () => {
-    switch (currentTab) {
-      case 'sessions': return 'Search pick-up sessions or hosts...';
-      case 'forum':    return 'Search forum discussions or tags...';
-      case 'schedule': return 'Search your training schedules...';
-      default:         return 'Search sessions, facilities or buddies...';
-    }
-  };
-
-  // Search bar is hidden on Facilities — it lives inside the filter panel there
-  const showSearch = currentTab !== 'facilities';
 
   return (
     <header className="sticky top-0 w-full flex justify-between items-center px-6 md:px-8 py-3.5 z-40 bg-white/85 backdrop-blur-xl border-b border-[#c1c6d7]/20 shadow-xs h-20 select-none">
@@ -43,8 +20,6 @@ export default function Header({
         >
           <span className="material-symbols-outlined text-[26px]">menu</span>
         </button>
-
-
       </div>
 
       <div className="flex items-center gap-4 ml-4">

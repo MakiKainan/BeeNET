@@ -1,5 +1,3 @@
-import React from 'react';
-
 interface SidebarProps {
   currentTab: string;
   onTabChange: (tab: string) => void;
@@ -99,34 +97,6 @@ export default function Sidebar({
           >
             <span className="material-symbols-outlined text-sm">add_circle</span>
             Start a Match
-          </button>
-
-          {/* Settings */}
-          <button
-            onClick={() => {
-              onTabChange('settings');
-              setMobileOpen(false);
-            }}
-            className={`w-full flex items-center gap-3.5 px-4.5 py-2.5 rounded-xl font-semibold text-sm transition-colors text-[#414754] hover:bg-[#f1f4f9] select-none ${
-              currentTab === 'settings' ? 'bg-[#f1f4f9] text-[#0059bb]' : ''
-            }`}
-          >
-            <span className="material-symbols-outlined">settings</span>
-            <span>Settings</span>
-          </button>
-
-          {/* Support / Help */}
-          <button
-            onClick={() => {
-              onTabChange('support');
-              setMobileOpen(false);
-            }}
-            className={`w-full flex items-center gap-3.5 px-4.5 py-2.5 rounded-xl font-semibold text-sm transition-colors text-[#414754] hover:bg-[#f1f4f9] select-none ${
-              currentTab === 'support' ? 'bg-[#f1f4f9] text-[#0059bb]' : ''
-            }`}
-          >
-            <span className="material-symbols-outlined">help</span>
-            <span>Support</span>
           </button>
 
           {/* Logout */}

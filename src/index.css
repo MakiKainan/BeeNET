@@ -1,7 +1,5 @@
 @import "tailwindcss";
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-
 @theme {
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -65,11 +63,10 @@ body {
   color: #111827 !important;
 }
 
-/* Redefine head typography family for true Stages design */
+/* Headings */
 h1, h2, h3, h4, h5, h6, .font-display {
   font-family: 'Inter', sans-serif !important;
   letter-spacing: -0.025em !important;
-  color: #111827 !important;
 }
 
 /* High Density Flat Crisp Modular Layout */
@@ -120,12 +117,6 @@ h1, h2, h3, h4, h5, h6, .font-display {
 }
 .p-5 {
   padding: 10px !important;
-}
-.py-8 {
-  py: 16px !important;
-}
-.py-6 {
-  py: 12px !important;
 }
 
 /* Inline tag override */
@@ -227,8 +218,15 @@ aside nav button.bg-\[\#fe6b00\] {
   background: #94a3b8;
 }
 
-/* Ensure material icons look neat */
+/* Material icons */
 .material-symbols-outlined {
   font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20 !important;
   font-size: 18px !important;
+}
+.material-symbols-outlined.fill-active {
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20 !important;
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
 }
